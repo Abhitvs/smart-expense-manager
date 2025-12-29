@@ -1,0 +1,238 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load expense_filters %}
+
+{% block title %}Review Expense - Smart Expense Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .review-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .ai-section {
+        background: rgba(44, 95, 137, 0.05);
+        border-radius: 15px;
+        border-left: 4px solid var(--primary-color);
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+    
+    .confidence-badge {
+        font-size: 0.8rem;
+        padding: 0.3rem 0.6rem;
+    }
+    
+    .receipt-section {
+        background: rgba(253, 126, 20, 0.1);
+        border-radius: 15px;
+        padding: 20px;
+        border: 2px dashed var(--accent-color);
+    }
+    
+    .extracted-text {
+        background: rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+        padding: 15px;
+        font-family: monospace;
+        font-size: 0.9rem;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    .suggestion-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    
+    .suggestion-item:last-child {
+        border-bottom: none;
+    }
+    
+    .action-buttons {
+        gap: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Page Header -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1 text-primary">
+                        <i class="fas fa-search me-2"></i>Review AI Analysis
+                    </h2>
+                    <p class="text-muted mb-0">Review and confirm the details extracted from your receipt</p>
+                </div>
+                <a href="{% url 'expenses:expense_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Content -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="review-container">
+                
+                <div class="row">
+                    <!-- Receipt Image -->
+                    <div class="col-md-5">
+                        <div class="receipt-section">
+                            <h5 class="text-primary mb-3">
+                                <i class="fas fa-receipt me-2"></i>Uploaded Receipt
+                            </h5>
+                            {% if expense.receipt_image %}
+                            <img src="data:{{ expense.receipt_image.content_type }};base64,{{ expense.receipt_image.read|base64_encode }}" 
+                                 alt="Receipt" class="img-fluid rounded">
+                            {% else %}
+                            <div class="text-center text-muted">
+                                <i class="fas fa-image fa-3x mb-3"></i>
+                                <p>No receipt image available</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Extracted Text -->
+                        <div class="mt-4">
+                            <h6 class="text-secondary mb-2">
+                                <i class="fas fa-text-height me-2"></i>Extracted Text
+                            </h6>
+                            <div class="extracted-text">
+                                {{ ai_suggestions.extracted_text }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Suggestions -->
+                    <div class="col-md-7">
+                        <div class="ai-section">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="text-primary mb-0">
+                                    <i class="fas fa-robot me-2"></i>AI Analysis Results
+                                </h5>
+                                <span class="badge confidence-badge {% if ai_suggestions.confidence_score >= 80 %}bg-success{% elif ai_suggestions.confidence_score >= 60 %}bg-warning{% else %}bg-danger{% endif %}">
+                                    {{ ai_suggestions.confidence_score }}% Confidence
+                                </span>
+                            </div>
+                            
+                            <!-- Extracted Details -->
+                            <div class="suggestion-item">
+                                <div>
+                                    <strong class="d-block">Amount</strong>
+                                    <span class="text-muted">Detected amount</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="h5 text-success mb-0">₹{{ ai_suggestions.suggested_amount|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="suggestion-item">
+                                <div>
+                                    <strong class="d-block">Merchant</strong>
+                                    <span class="text-muted">Business name</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-primary">{{ ai_suggestions.suggested_merchant }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="suggestion-item">
+                                <div>
+                                    <strong class="d-block">Category</strong>
+                                    <span class="text-muted">Suggested category</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge bg-info">{{ ai_suggestions.suggested_category }}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="suggestion-item">
+                                <div>
+                                    <strong class="d-block">Date</strong>
+                                    <span class="text-muted">Transaction date</span>
+                                </div>
+                                <div class="text-end">
+                                    <span class="text-dark">{{ expense.date|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Current Expense Details -->
+                        <div class="mt-4">
+                            <h6 class="text-secondary mb-3">
+                                <i class="fas fa-info-circle me-2"></i>Current Expense Details
+                            </h6>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <div class="mb-2">
+                                        <strong>Description:</strong><br>
+                                        <span class="text-muted">{{ expense.description|default:"Not set" }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="mb-2">
+                                        <strong>Amount:</strong><br>
+                                        <span class="text-success">₹{{ expense.amount|floatformat:2 }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="mb-2">
+                                        <strong>Category:</strong><br>
+                                        <span class="text-muted">{{ expense.category.name|default:"Not set" }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="mb-2">
+                                        <strong>Payment Method:</strong><br>
+                                        <span class="text-muted">{{ expense.get_payment_method_display }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-center action-buttons mt-4 pt-3 border-top">
+                    <form method="post" class="d-flex gap-3">
+                        {% csrf_token %}
+                        <button type="submit" name="action" value="confirm" class="btn btn-success btn-lg">
+                            <i class="fas fa-check me-2"></i>Confirm & Save
+                        </button>
+                        <button type="submit" name="action" value="edit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-edit me-2"></i>Edit Details
+                        </button>
+                        <a href="{% url 'expenses:expense_delete' expense.id %}" 
+                           class="btn btn-outline-danger btn-lg"
+                           onclick="return confirm('Are you sure you want to delete this expense?')">
+                            <i class="fas fa-trash me-2"></i>Delete
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any review-specific JavaScript here
+    console.log('Expense review loaded');
+});
+</script>
+{% endblock %}

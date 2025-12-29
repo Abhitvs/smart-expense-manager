@@ -1,0 +1,52 @@
+{% extends 'base/authenticated.html' %}
+
+{% block title %}Export Data - Smart Expense Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold mb-1">
+                <i class="fas fa-download text-success me-2"></i>
+                Export Data
+            </h2>
+            <p class="text-muted mb-0">Export your expense data in various formats</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-export fa-3x text-success mb-3"></i>
+                        <h4 class="text-muted">Export Features Coming Soon</h4>
+                        <p class="text-muted">Export to CSV, Excel, PDF and other formats will be available here.</p>
+                        
+                        <div class="row mt-4">
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-file-csv fa-2x text-muted mb-2"></i>
+                                    <p class="small text-muted">CSV Export</p>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-file-excel fa-2x text-muted mb-2"></i>
+                                    <p class="small text-muted">Excel Export</p>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="text-center">
+                                    <i class="fas fa-file-pdf fa-2x text-muted mb-2"></i>
+                                    <p class="small text-muted">PDF Export</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

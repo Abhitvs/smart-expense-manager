@@ -1,0 +1,146 @@
+<!-- Footer -->
+<footer class="main-footer">
+    <div class="container-fluid">
+        <div class="footer-content d-flex justify-content-between align-items-center">
+            
+            <!-- Left Side - Copyright -->
+            <div class="footer-left">
+                <span class="text-muted">
+                    © {{ current_year|default:"2025" }} Smart Expense Manager. All rights reserved.
+                </span>
+            </div>
+            
+            <!-- Right Side - Links -->
+            <div class="footer-right d-none d-md-flex">
+                <div class="footer-links">
+                    <a href="#" class="footer-link" data-bs-toggle="modal" data-bs-target="#aboutModal">About</a>
+                    <a href="#" class="footer-link" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy</a>
+                    <a href="#" class="footer-link" data-bs-toggle="modal" data-bs-target="#termsModal">Terms</a>
+                    <a href="#" class="footer-link" data-bs-toggle="modal" data-bs-target="#helpModal">Help</a>
+                    <a href="#" class="footer-link" data-bs-toggle="modal" data-bs-target="#feedbackModal">Feedback</a>
+                </div>
+            </div>
+            
+            <!-- Mobile Version -->
+            <div class="footer-mobile d-md-none">
+                <button class="btn btn-sm btn-link text-muted" data-bs-toggle="collapse" data-bs-target="#footerLinksCollapse">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Mobile Links -->
+        <div class="collapse" id="footerLinksCollapse">
+            <div class="footer-links-mobile text-center py-2">
+                <a href="#" class="footer-link-mobile" data-bs-toggle="modal" data-bs-target="#aboutModal">About</a>
+                <a href="#" class="footer-link-mobile" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy</a>
+                <a href="#" class="footer-link-mobile" data-bs-toggle="modal" data-bs-target="#termsModal">Terms</a>
+                <a href="#" class="footer-link-mobile" data-bs-toggle="modal" data-bs-target="#helpModal">Help</a>
+                <a href="#" class="footer-link-mobile" data-bs-toggle="modal" data-bs-target="#feedbackModal">Feedback</a>
+            </div>
+        </div>
+        
+    </div>
+</footer>
+
+<!-- Footer Modals -->
+
+<!-- About Modal -->
+<div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="aboutModalLabel">About Smart Expense Manager</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <img src="{% load static %}{% static 'images/logo-large.svg' %}" alt="SEM Logo" class="mb-3" width="80" height="80">
+                    <h4>Smart Expense Manager</h4>
+                    <p class="text-muted">Version 1.0.0</p>
+                </div>
+                <p>Smart Expense Manager is an AI-powered expense tracking application that helps you manage your finances intelligently.</p>
+                <h6>Features:</h6>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success me-2"></i> AI-powered expense categorization</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Receipt OCR scanning</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Bill splitting with friends</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Smart budget tracking</li>
+                    <li><i class="fas fa-check text-success me-2"></i> Comprehensive analytics</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="privacyModalLabel">Privacy Policy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Last updated:</strong> {{ current_date|default:"January 2025" }}</p>
+                <h6>Data Collection</h6>
+                <p>We collect information you provide directly to us, such as when you create an account, add expenses, or contact us for support.</p>
+                <h6>Data Usage</h6>
+                <p>We use your data to provide and improve our services, including AI-powered insights and expense categorization.</p>
+                <h6>Data Security</h6>
+                <p>We implement appropriate security measures to protect your personal information.</p>
+                <h6>Contact Us</h6>
+                <p>If you have any questions about this Privacy Policy, please contact us at privacy@smartexpensemanager.com</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="helpModalLabel">Help & Support</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Getting Started</h6>
+                        <ul>
+                            <li>Add your first expense</li>
+                            <li>Set up budgets</li>
+                            <li>Invite friends for splitting</li>
+                            <li>Explore AI insights</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Common Questions</h6>
+                        <ul>
+                            <li>How to split expenses?</li>
+                            <li>How does AI categorization work?</li>
+                            <li>How to scan receipts?</li>
+                            <li>How to export data?</li>
+                        </ul>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h6>Need More Help?</h6>
+                    <p>Contact our support team at <a href="mailto:support@smartexpensemanager.com">support@smartexpensemanager.com</a></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>

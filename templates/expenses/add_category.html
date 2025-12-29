@@ -1,0 +1,174 @@
+{% extends 'base/authenticated.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Add Category - Smart Expense Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 2rem;
+    }
+    
+    .color-picker {
+        width: 50px;
+        height: 50px;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+    
+    .icon-preview {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        background-color: #2C5F89;
+        transition: all 0.3s ease;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <a href="{% url 'expenses:category_list' %}" class="btn btn-outline-light me-3">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="fw-bold mb-1">Add New Category</h2>
+                    <p class="text-muted mb-0">Create a new expense category</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="form-container">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-12 col-md-8">
+                            <div class="mb-3">
+                                <label for="id_name" class="form-label">Category Name</label>
+                                {{ form.name }}
+                                {% if form.name.errors %}
+                                    <div class="text-danger small mt-1">{{ form.name.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="id_description" class="form-label">Description</label>
+                                {{ form.description }}
+                                {% if form.description.errors %}
+                                    <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label for="id_color" class="form-label">Color</label>
+                                        <div class="d-flex align-items-center">
+                                            {{ form.color }}
+                                            <span class="small text-muted ms-3">Pick a color for this category</span>
+                                        </div>
+                                        {% if form.color.errors %}
+                                            <div class="text-danger small mt-1">{{ form.color.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="mb-3">
+                                        <label for="id_icon" class="form-label">Icon Class</label>
+                                        {{ form.icon }}
+                                        <div class="form-text">e.g., fas fa-shopping-cart, fas fa-car, fas fa-home</div>
+                                        {% if form.icon.errors %}
+                                            <div class="text-danger small mt-1">{{ form.icon.errors.0 }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="id_budget_limit" class="form-label">Budget Limit (Optional)</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">₹</span>
+                                    {{ form.budget_limit }}
+                                </div>
+                                <div class="form-text">Set a monthly budget limit for this category</div>
+                                {% if form.budget_limit.errors %}
+                                    <div class="text-danger small mt-1">{{ form.budget_limit.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="col-12 col-md-4">
+                            <div class="text-center">
+                                <label class="form-label">Preview</label>
+                                <div class="icon-preview mx-auto mb-3" id="iconPreview">
+                                    <i class="fas fa-tag"></i>
+                                </div>
+                                <p class="small text-muted">Icon preview will update as you type</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'expenses:category_list' %}" class="btn btn-outline-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Create Category
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const colorInput = document.getElementById('id_color');
+        const iconInput = document.getElementById('id_icon');
+        const iconPreview = document.getElementById('iconPreview');
+        
+        // Update preview when color changes
+        function updatePreview() {
+            const color = colorInput?.value || '#2C5F89';
+            const iconClass = iconInput?.value || 'fas fa-tag';
+            
+            iconPreview.style.backgroundColor = color;
+            iconPreview.innerHTML = `<i class="${iconClass}"></i>`;
+        }
+        
+        // Add event listeners
+        if (colorInput) {
+            colorInput.addEventListener('input', updatePreview);
+        }
+        
+        if (iconInput) {
+            iconInput.addEventListener('input', updatePreview);
+        }
+        
+        // Initial preview update
+        updatePreview();
+    });
+</script>
+{% endblock %}

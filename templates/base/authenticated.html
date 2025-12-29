@@ -1,0 +1,47 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block body_class %}authenticated{% endblock %}
+
+{% block navbar %}
+    {% include 'base/navbar.html' %}
+{% endblock %}
+
+{% block sidebar %}
+    {% include 'base/sidebar.html' %}
+{% endblock %}
+
+{% block main_content %}
+<div class="main-content">
+    <div class="container-fluid py-4">
+        {% block content %}
+        {% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .main-content {
+        margin-left: 0;
+        padding-top: 80px; /* Account for fixed navbar */
+        transition: margin-left 0.3s ease;
+        min-height: 100vh;
+        background: #667eea; /* Fallback for older browsers */
+        background: -webkit-linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: -moz-linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: -o-linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .sidebar-open .main-content {
+        margin-left: 280px;
+    }
+    
+    @media (max-width: 991.98px) {
+        .main-content {
+            margin-left: 0 !important;
+        }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,236 @@
+<!-- Sidebar Navigation -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-content">
+        
+        <!-- User Profile Summary (Mobile) -->
+        <div class="sidebar-profile d-lg-none">
+            <div class="d-flex align-items-center p-3">
+                <img src="{% if user.avatar %}{{ user.avatar.url }}{% else %}{% load static %}{% static 'images/default-avatar.png' %}{% endif %}" 
+                     alt="Profile" class="rounded-circle me-3" width="48" height="48">
+                <div>
+                    <h6 class="mb-0 text-dark">{{ user.get_display_name }}</h6>
+                    <small class="text-muted">{{ user.email|truncatechars:20 }}</small>
+                </div>
+            </div>
+            <hr>
+        </div>
+        
+        <!-- Navigation Menu -->
+        <nav class="sidebar-nav">
+            <ul class="nav flex-column">
+                
+                <!-- Dashboard -->
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+                       href="{% url 'expenses:dashboard' %}">
+                        <i class="fas fa-home nav-icon"></i>
+                        <span class="nav-text">Dashboard</span>
+                    </a>
+                </li>
+                
+                <!-- Expenses Section -->
+                <li class="nav-section">
+                    <span class="nav-section-title">Expense Management</span>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}" 
+                       href="{% url 'expenses:expense_list' %}">
+                        <i class="fas fa-receipt nav-icon"></i>
+                        <span class="nav-text">All Expenses</span>
+                        <span class="nav-badge bg-primary">{{ expense_count|default:0 }}</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'manual_add_expense' %}active{% endif %}" 
+                       href="{% url 'expenses:manual_add_expense' %}">
+                        <i class="fas fa-edit nav-icon"></i>
+                        <span class="nav-text">Manual Addition</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'ai_upload_expense' %}active{% endif %}" 
+                       href="{% url 'expenses:ai_upload_expense' %}">
+                        <i class="fas fa-robot nav-icon"></i>
+                        <span class="nav-text">AI Upload</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}" 
+                       href="{% url 'expenses:category_list' %}">
+                        <i class="fas fa-tags nav-icon"></i>
+                        <span class="nav-text">Categories</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'budget_list' %}active{% endif %}" 
+                       href="{% url 'expenses:budget_list' %}">
+                        <i class="fas fa-piggy-bank nav-icon"></i>
+                        <span class="nav-text">Budgets</span>
+                        <span class="nav-badge bg-warning">{{ budget_alerts|default:0 }}</span>
+                    </a>
+                </li>
+                
+                <!-- Splitting Section -->
+                <li class="nav-section">
+                    <span class="nav-section-title">Bill Splitting</span>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'split_list' %}active{% endif %}" 
+                       href="{% url 'splitting:split_list' %}">
+                        <i class="fas fa-users nav-icon"></i>
+                        <span class="nav-text">Split Expenses</span>
+                        <span class="nav-badge bg-success">{{ pending_splits|default:0 }}</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'split_create' %}active{% endif %}" 
+                       href="{% url 'splitting:split_create' %}">
+                        <i class="fas fa-share-alt nav-icon"></i>
+                        <span class="nav-text">Split Bill</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'settlement_list' %}active{% endif %}" 
+                       href="{% url 'splitting:settlement_list' %}">
+                        <i class="fas fa-handshake nav-icon"></i>
+                        <span class="nav-text">Settlements</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'group_list' %}active{% endif %}" 
+                       href="{% url 'splitting:group_list' %}">
+                        <i class="fas fa-user-friends nav-icon"></i>
+                        <span class="nav-text">Groups</span>
+                    </a>
+                </li>
+                
+                <!-- Analytics Section -->
+                <li class="nav-section">
+                    <span class="nav-section-title">Analytics & Reports</span>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'analytics_overview' %}active{% endif %}" 
+                       href="{% url 'analytics:analytics_overview' %}">
+                        <i class="fas fa-chart-bar nav-icon"></i>
+                        <span class="nav-text">Analytics</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'report_list' %}active{% endif %}" 
+                       href="{% url 'analytics:report_list' %}">
+                        <i class="fas fa-file-alt nav-icon"></i>
+                        <span class="nav-text">Reports</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'export' %}active{% endif %}" 
+                       href="{% url 'analytics:export' %}">
+                        <i class="fas fa-download nav-icon"></i>
+                        <span class="nav-text">Export Data</span>
+                    </a>
+                </li>
+                
+                <!-- AI Features Section -->
+                <li class="nav-section">
+                    <span class="nav-section-title">AI Features</span>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'insights' %}active{% endif %}" 
+                       href="{% url 'ai_engine:insights' %}">
+                        <i class="fas fa-lightbulb nav-icon"></i>
+                        <span class="nav-text">AI Insights</span>
+                        <span class="nav-badge bg-info">{{ new_insights|default:0 }}</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'spending_patterns' %}active{% endif %}" 
+                       href="{% url 'ai_engine:spending_patterns' %}">
+                        <i class="fas fa-brain nav-icon"></i>
+                        <span class="nav-text">Spending Patterns</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'process_receipt' %}active{% endif %}" 
+                       href="{% url 'ai_engine:process_receipt' %}">
+                        <i class="fas fa-camera nav-icon"></i>
+                        <span class="nav-text">Scan Receipt</span>
+                    </a>
+                </li>
+                
+                <!-- Account Section -->
+                <li class="nav-section">
+                    <span class="nav-section-title">Account</span>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'contact_list' %}active{% endif %}" 
+                       href="{% url 'accounts:contact_list' %}">
+                        <i class="fas fa-address-book nav-icon"></i>
+                        <span class="nav-text">Contacts</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" 
+                       href="{% url 'accounts:profile' %}">
+                        <i class="fas fa-user-cog nav-icon"></i>
+                        <span class="nav-text">Settings</span>
+                    </a>
+                </li>
+                
+            </ul>
+        </nav>
+        
+        <!-- Sidebar Footer -->
+        <div class="sidebar-footer">
+            <div class="sidebar-footer-content">
+                
+                <!-- Quick Stats Card -->
+                <div class="quick-stats-card">
+                    <div class="quick-stats-header">
+                        <h6 class="mb-2">This Month</h6>
+                    </div>
+                    <div class="quick-stats-body">
+                        <div class="stat-item">
+                            <span class="stat-label">Spent</span>
+                            <span class="stat-value text-danger">₹{{ monthly_spent|default:"0" }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Budget</span>
+                            <span class="stat-value text-success">₹{{ monthly_budget|default:"0" }}</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Remaining</span>
+                            <span class="stat-value text-primary">₹{{ remaining_budget|default:"0" }}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- App Version -->
+                <div class="app-version text-center mt-3">
+                    <small class="text-muted">v1.0.0</small>
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay d-lg-none" id="sidebar-overlay"></div>
+</aside>

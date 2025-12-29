@@ -1,0 +1,440 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Create Account - Smart Expense Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .auth-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        width: 100%;
+        max-width: 500px;
+        margin: 20px;
+    }
+    
+    .auth-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    
+    .auth-logo {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        color: white;
+        font-size: 2rem;
+    }
+    
+    .form-floating {
+        margin-bottom: 20px;
+    }
+    
+    .form-floating > .form-control {
+        border-radius: 15px;
+        border: 2px solid #e9ecef;
+        padding: 1rem 0.75rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-floating > .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(44, 95, 137, 0.25);
+    }
+    
+    .form-floating > label {
+        color: #6c757d;
+    }
+    
+    .btn-auth {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        border: none;
+        border-radius: 15px;
+        padding: 15px 30px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(44, 95, 137, 0.3);
+    }
+    
+    .auth-links {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .auth-links a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+    
+    .auth-links a:hover {
+        color: var(--secondary-color);
+    }
+    
+    .password-strength {
+        margin-top: 5px;
+        font-size: 0.8rem;
+    }
+    
+    .strength-bar {
+        height: 4px;
+        border-radius: 2px;
+        margin-top: 5px;
+        transition: all 0.3s ease;
+    }
+    
+    .strength-weak { background: #dc3545; width: 25%; }
+    .strength-fair { background: #ffc107; width: 50%; }
+    .strength-good { background: #17a2b8; width: 75%; }
+    .strength-strong { background: #28a745; width: 100%; }
+    
+    .terms-privacy {
+        font-size: 0.85rem;
+        color: #6c757d;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+    
+    .terms-privacy a {
+        color: var(--primary-color);
+        text-decoration: none;
+    }
+    
+    .form-check {
+        margin-bottom: 20px;
+    }
+    
+    .alert {
+        border-radius: 15px;
+        border: none;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block guest_content %}
+<div class="auth-container">
+    <div class="auth-header">
+        <div class="auth-logo">
+            <i class="fas fa-user-plus"></i>
+        </div>
+        <h2 class="mb-2 text-primary">Create Account</h2>
+        <p class="text-muted mb-0">Join Smart Expense Manager and take control of your finances</p>
+    </div>
+
+    {% if form.errors %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}
+                    {{ error }}<br>
+                {% endfor %}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-info-circle me-2"></i>{{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" id="registerForm">
+        {% csrf_token %}
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" 
+                           class="form-control" 
+                           id="id_first_name" 
+                           name="first_name" 
+                           placeholder="First Name"
+                           required>
+                    <label for="id_first_name">
+                        <i class="fas fa-user me-2"></i>First Name
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-floating">
+                    <input type="text" 
+                           class="form-control" 
+                           id="id_last_name" 
+                           name="last_name" 
+                           placeholder="Last Name"
+                           required>
+                    <label for="id_last_name">
+                        <i class="fas fa-user me-2"></i>Last Name
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-floating">
+            <input type="email" 
+                   class="form-control" 
+                   id="id_email" 
+                   name="email" 
+                   placeholder="Email Address"
+                   required>
+            <label for="id_email">
+                <i class="fas fa-envelope me-2"></i>Email Address
+            </label>
+        </div>
+
+        <div class="form-floating">
+            <input type="text" 
+                   class="form-control" 
+                   id="id_username" 
+                   name="username" 
+                   placeholder="Username"
+                   required>
+            <label for="id_username">
+                <i class="fas fa-at me-2"></i>Username
+            </label>
+            <div class="form-text">Choose a unique username (3-30 characters)</div>
+        </div>
+
+        <div class="form-floating">
+            <input type="password" 
+                   class="form-control" 
+                   id="id_password1" 
+                   name="password1" 
+                   placeholder="Password"
+                   required>
+            <label for="id_password1">
+                <i class="fas fa-lock me-2"></i>Password
+            </label>
+            <div class="password-strength">
+                <div class="strength-text">Password strength: <span id="strengthText">Too weak</span></div>
+                <div class="strength-bar" id="strengthBar"></div>
+            </div>
+        </div>
+
+        <div class="form-floating">
+            <input type="password" 
+                   class="form-control" 
+                   id="id_password2" 
+                   name="password2" 
+                   placeholder="Confirm Password"
+                   required>
+            <label for="id_password2">
+                <i class="fas fa-lock me-2"></i>Confirm Password
+            </label>
+            <div class="form-text" id="passwordMatch"></div>
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input" 
+                   type="checkbox" 
+                   id="id_terms" 
+                   name="terms" 
+                   required>
+            <label class="form-check-label" for="id_terms">
+                I agree to the <a href="#" target="_blank">Terms of Service</a> 
+                and <a href="#" target="_blank">Privacy Policy</a>
+            </label>
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input" 
+                   type="checkbox" 
+                   id="id_newsletter" 
+                   name="newsletter">
+            <label class="form-check-label" for="id_newsletter">
+                Send me tips and updates about Smart Expense Manager
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-auth">
+            <i class="fas fa-user-plus me-2"></i>Create Account
+        </button>
+    </form>
+
+    <div class="auth-links">
+        <p class="mb-0">
+            Already have an account? 
+            <a href="{% url 'accounts:login' %}">Sign in here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('registerForm');
+    const password1 = document.getElementById('id_password1');
+    const password2 = document.getElementById('id_password2');
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+    const passwordMatch = document.getElementById('passwordMatch');
+    const emailInput = document.getElementById('id_email');
+    const usernameInput = document.getElementById('id_username');
+    
+    // Password strength checker
+    function checkPasswordStrength(password) {
+        let score = 0;
+        let feedback = [];
+        
+        if (password.length >= 8) score += 1;
+        else feedback.push('at least 8 characters');
+        
+        if (/[a-z]/.test(password)) score += 1;
+        else feedback.push('lowercase letters');
+        
+        if (/[A-Z]/.test(password)) score += 1;
+        else feedback.push('uppercase letters');
+        
+        if (/[0-9]/.test(password)) score += 1;
+        else feedback.push('numbers');
+        
+        if (/[^A-Za-z0-9]/.test(password)) score += 1;
+        else feedback.push('special characters');
+        
+        return { score, feedback };
+    }
+    
+    // Update password strength display
+    password1.addEventListener('input', function() {
+        const password = this.value;
+        const { score, feedback } = checkPasswordStrength(password);
+        
+        strengthBar.className = 'strength-bar';
+        
+        if (password.length === 0) {
+            strengthText.textContent = 'Enter a password';
+            strengthBar.style.width = '0%';
+        } else if (score < 2) {
+            strengthText.textContent = 'Too weak';
+            strengthBar.classList.add('strength-weak');
+        } else if (score < 3) {
+            strengthText.textContent = 'Fair';
+            strengthBar.classList.add('strength-fair');
+        } else if (score < 4) {
+            strengthText.textContent = 'Good';
+            strengthBar.classList.add('strength-good');
+        } else {
+            strengthText.textContent = 'Strong';
+            strengthBar.classList.add('strength-strong');
+        }
+    });
+    
+    // Check password match
+    function checkPasswordMatch() {
+        const pass1 = password1.value;
+        const pass2 = password2.value;
+        
+        if (pass2.length === 0) {
+            passwordMatch.textContent = '';
+            password2.classList.remove('is-valid', 'is-invalid');
+        } else if (pass1 === pass2) {
+            passwordMatch.textContent = '✓ Passwords match';
+            passwordMatch.className = 'form-text text-success';
+            password2.classList.remove('is-invalid');
+            password2.classList.add('is-valid');
+        } else {
+            passwordMatch.textContent = '✗ Passwords do not match';
+            passwordMatch.className = 'form-text text-danger';
+            password2.classList.remove('is-valid');
+            password2.classList.add('is-invalid');
+        }
+    }
+    
+    password2.addEventListener('input', checkPasswordMatch);
+    password1.addEventListener('input', checkPasswordMatch);
+    
+    // Email validation
+    emailInput.addEventListener('blur', function() {
+        const email = this.value;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (email && !emailRegex.test(email)) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+            if (email) this.classList.add('is-valid');
+        }
+    });
+    
+    // Username validation
+    usernameInput.addEventListener('blur', function() {
+        const username = this.value;
+        
+        if (username.length < 3 || username.length > 30) {
+            this.classList.add('is-invalid');
+        } else {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+    
+    // Form validation
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Check required fields
+        const requiredFields = form.querySelectorAll('[required]');
+        requiredFields.forEach(field => {
+            if (!field.value.trim()) {
+                field.classList.add('is-invalid');
+                isValid = false;
+            }
+        });
+        
+        // Check password match
+        if (password1.value !== password2.value) {
+            password2.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        // Check password strength
+        const { score } = checkPasswordStrength(password1.value);
+        if (score < 2) {
+            password1.classList.add('is-invalid');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            return false;
+        }
+        
+        // Show loading state
+        const submitBtn = form.querySelector('button[type="submit"]');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating Account...';
+    });
+});
+</script>
+{% endblock %}

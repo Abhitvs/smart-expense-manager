@@ -1,0 +1,166 @@
+{% load static %}
+<!-- Navigation Bar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary fixed-top" id="main-navbar">
+    <div class="container-fluid">
+        
+        <!-- Brand Logo -->
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'expenses:dashboard' %}">
+            <img src="{% load static %}{% static 'images/logo.svg' %}" alt="SEM" class="navbar-logo me-2" width="32" height="32">
+            <span class="brand-text d-none d-md-inline">Smart Expense Manager</span>
+            <span class="brand-text-short d-md-none">SEM</span>
+        </a>
+        
+        <!-- Mobile Menu Toggle -->
+        <button class="navbar-toggler border-0 d-lg-none" type="button" id="sidebar-toggle-mobile">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <!-- Desktop Sidebar Toggle -->
+        <button class="btn btn-link text-white d-none d-lg-block me-3" id="sidebar-toggle-desktop">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <!-- Search Bar -->
+        <div class="navbar-search d-none d-md-flex flex-grow-1 mx-3">
+            <div class="search-wrapper">
+                <input type="text" class="form-control search-input" placeholder="Search expenses, categories..." id="global-search">
+                <i class="fas fa-search search-icon"></i>
+            </div>
+        </div>
+        
+        <!-- Right Side Items -->
+        <div class="navbar-nav d-flex flex-row align-items-center">
+            
+            <!-- Mobile Search Toggle -->
+            <button class="btn btn-link text-white d-md-none me-2" type="button" id="mobile-search-toggle">
+                <i class="fas fa-search"></i>
+            </button>
+            
+            <!-- Notifications -->
+            <div class="nav-item dropdown me-2">
+                <button class="btn btn-link text-white position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-bell"></i>
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge" id="notification-count">
+                        3
+                    </span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end notification-dropdown" style="width: 320px;">
+                    <li class="dropdown-header d-flex justify-content-between align-items-center">
+                        <span>Notifications</span>
+                        <button class="btn btn-sm btn-link text-primary p-0" id="mark-all-read">Mark all read</button>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    
+                    <!-- Notification Items -->
+                    <li class="notification-item unread">
+                        <a class="dropdown-item p-3" href="#">
+                            <div class="d-flex">
+                                <div class="notification-icon me-3">
+                                    <i class="fas fa-users text-success"></i>
+                                </div>
+                                <div class="notification-content flex-grow-1">
+                                    <h6 class="mb-1">Split Request</h6>
+                                    <p class="mb-1 text-muted small">John wants to split ₹2,500 for dinner</p>
+                                    <small class="text-muted">2 minutes ago</small>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="notification-item unread">
+                        <a class="dropdown-item p-3" href="#">
+                            <div class="d-flex">
+                                <div class="notification-icon me-3">
+                                    <i class="fas fa-exclamation-triangle text-warning"></i>
+                                </div>
+                                <div class="notification-content flex-grow-1">
+                                    <h6 class="mb-1">Budget Alert</h6>
+                                    <p class="mb-1 text-muted small">You've spent 85% of your Food budget</p>
+                                    <small class="text-muted">1 hour ago</small>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li class="notification-item">
+                        <a class="dropdown-item p-3" href="#">
+                            <div class="d-flex">
+                                <div class="notification-icon me-3">
+                                    <i class="fas fa-lightbulb text-info"></i>
+                                </div>
+                                <div class="notification-content flex-grow-1">
+                                    <h6 class="mb-1">AI Insight</h6>
+                                    <p class="mb-1 text-muted small">Your spending pattern suggests saving opportunity</p>
+                                    <small class="text-muted">3 hours ago</small>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li><hr class="dropdown-divider"></li>
+                    <li class="text-center py-2">
+                        <a class="text-primary text-decoration-none" href="{% url 'core:notification_list' %}">View all notifications</a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- User Profile Dropdown -->
+            <div class="nav-item dropdown">
+                <button class="btn btn-link text-white d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <img src="{% if user.avatar %}{{ user.avatar.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}" 
+                         alt="Profile" class="rounded-circle me-2" width="32" height="32">
+                    <span class="d-none d-md-inline">{{ user.get_display_name|truncatechars:15 }}</span>
+                    <i class="fas fa-chevron-down ms-1 d-none d-md-inline"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end profile-dropdown">
+                    <li class="dropdown-header">
+                        <div class="d-flex align-items-center">
+                            <img src="{% if user.avatar %}{{ user.avatar.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}" 
+                                 alt="Profile" class="rounded-circle me-2" width="40" height="40">
+                            <div>
+                                <h6 class="mb-0">{{ user.get_display_name }}</h6>
+                                <small class="text-muted">{{ user.email }}</small>
+                            </div>
+                        </div>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                        <i class="fas fa-user me-2"></i> Profile
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'accounts:contact_list' %}">
+                        <i class="fas fa-address-book me-2"></i> Contacts
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'expenses:budget_list' %}">
+                        <i class="fas fa-piggy-bank me-2"></i> Budgets
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#settingsModal">
+                        <i class="fas fa-cog me-2"></i> Settings
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#helpModal">
+                        <i class="fas fa-question-circle me-2"></i> Help
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Mobile Search Bar (Hidden by default) -->
+    <div class="mobile-search-bar d-md-none" id="mobile-search-bar">
+        <div class="container-fluid">
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="Search expenses, categories..." id="mobile-search-input">
+                <button class="btn btn-outline-light" type="button" id="mobile-search-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Navbar Offset for Fixed Position -->
+<div class="navbar-offset"></div>

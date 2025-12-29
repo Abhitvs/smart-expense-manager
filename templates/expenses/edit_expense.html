@@ -1,0 +1,292 @@
+{% extends 'base/authenticated.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load expense_filters %}
+
+{% block title %}Edit Expense - Smart Expense Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 2rem;
+    }
+    
+    .expense-preview {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 1.5rem;
+    }
+    
+    .receipt-preview {
+        max-width: 200px;
+        border-radius: 10px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .tag-input {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 25px;
+        padding: 0.5rem 1rem;
+    }
+    
+    .payment-method-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+    }
+    
+    .payment-option {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .payment-option:hover,
+    .payment-option.active {
+        background: rgba(44, 95, 137, 0.3);
+        border-color: #2C5F89;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <a href="{% url 'expenses:expense_detail' expense.id %}" class="btn btn-outline-light me-3">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="fw-bold mb-1">Edit Expense</h2>
+                    <p class="text-muted mb-0">Update expense details</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Form Column -->
+        <div class="col-12 col-lg-8">
+            <div class="form-container">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Title and Amount -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <label for="id_title" class="form-label">Expense Title</label>
+                            {{ form.title|add_class:"form-control" }}
+                            {% if form.title.errors %}
+                                <div class="text-danger small mt-1">{{ form.title.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="id_amount" class="form-label">Amount</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₹</span>
+                                {{ form.amount|add_class:"form-control" }}
+                            </div>
+                            {% if form.amount.errors %}
+                                <div class="text-danger small mt-1">{{ form.amount.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <label for="id_description" class="form-label">Description</label>
+                        {{ form.description|add_class:"form-control" }}
+                        {% if form.description.errors %}
+                            <div class="text-danger small mt-1">{{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Category and Date -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="id_category" class="form-label">Category</label>
+                            {{ form.category|add_class:"form-select" }}
+                            {% if form.category.errors %}
+                                <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_date" class="form-label">Date</label>
+                            {{ form.date|add_class:"form-control" }}
+                            {% if form.date.errors %}
+                                <div class="text-danger small mt-1">{{ form.date.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Payment Method -->
+                    <div class="mb-4">
+                        <label class="form-label">Payment Method</label>
+                        {{ form.payment_method|add_class:"form-select" }}
+                        {% if form.payment_method.errors %}
+                            <div class="text-danger small mt-1">{{ form.payment_method.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Location -->
+                    <div class="mb-4">
+                        <label for="id_location" class="form-label">Location (Optional)</label>
+                        {{ form.location|add_class:"form-control" }}
+                        {% if form.location.errors %}
+                            <div class="text-danger small mt-1">{{ form.location.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Tags -->
+                    <div class="mb-4">
+                        <label for="id_tags" class="form-label">Tags (Optional)</label>
+                        {{ form.tags|add_class:"form-control tag-input" }}
+                        <div class="form-text">Separate tags with commas (e.g., groceries, weekly, household)</div>
+                        {% if form.tags.errors %}
+                            <div class="text-danger small mt-1">{{ form.tags.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Receipt Image -->
+                    <div class="mb-4">
+                        <label for="id_receipt_image" class="form-label">Receipt Image</label>
+                        {{ form.receipt_image|add_class:"form-control" }}
+                        <div class="form-text">Upload a new image to replace the current receipt</div>
+                        {% if form.receipt_image.errors %}
+                            <div class="text-danger small mt-1">{{ form.receipt_image.errors.0 }}</div>
+                        {% endif %}
+                        
+                        {% if expense.receipt_image %}
+                        <div class="mt-2">
+                            <p class="small text-muted mb-1">Current receipt:</p>
+                            <img src="data:{{ expense.receipt_image.content_type }};base64,{{ expense.receipt_image.read|base64_encode }}" 
+                                 alt="Current Receipt" class="receipt-preview">
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Recurring -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            {{ form.is_recurring|add_class:"form-check-input" }}
+                            <label class="form-check-label" for="id_is_recurring">
+                                This is a recurring expense
+                            </label>
+                        </div>
+                        {% if form.is_recurring.errors %}
+                            <div class="text-danger small mt-1">{{ form.is_recurring.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <a href="{% url 'expenses:expense_detail' expense.id %}" class="btn btn-outline-light">Cancel</a>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'expenses:expense_delete' expense.id %}" 
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('Are you sure you want to delete this expense?')">
+                                <i class="fas fa-trash me-2"></i>Delete
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Update Expense
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Preview Column -->
+        <div class="col-12 col-lg-4">
+            <div class="expense-preview">
+                <h6 class="fw-semibold mb-3">Expense Preview</h6>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Title:</span>
+                        <span class="fw-semibold">{{ expense.title }}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Amount:</span>
+                        <span class="fw-bold text-primary">₹{{ expense.amount|floatformat:2 }}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Date:</span>
+                        <span>{{ expense.date|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Category:</span>
+                        <span>{{ expense.category.name|default:"Uncategorized" }}</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Payment:</span>
+                        <span>{{ expense.get_payment_method_display|default:expense.payment_method }}</span>
+                    </div>
+                </div>
+                
+                {% if expense.location %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="text-muted">Location:</span>
+                        <span>{{ expense.location }}</span>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if expense.tags %}
+                <div class="mb-3">
+                    <span class="text-muted d-block mb-1">Tags:</span>
+                    {% for tag in expense.tags %}
+                        <span class="badge bg-secondary me-1">{{ tag }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <div class="small text-muted">
+                    <i class="fas fa-clock me-1"></i>
+                    Last updated: {{ expense.updated_at|date:"M d, Y H:i" }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Real-time preview updates
+        const titleInput = document.getElementById('id_title');
+        const amountInput = document.getElementById('id_amount');
+        
+        // Add event listeners for real-time updates if needed
+        console.log('Edit expense form loaded');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'base/authenticated.html' %}
+{% load static %}
+{% load currency_filters %}
+
+{% block title %}Budgets - Smart Expense Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .budget-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .budget-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+    
+    .budget-progress {
+        height: 8px;
+        border-radius: 4px;
+        background-color: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+    }
+    
+    .budget-progress-bar {
+        height: 100%;
+        transition: width 0.3s ease;
+        border-radius: 4px;
+    }
+    
+    .budget-status-badge {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="fw-bold mb-1">Budget Management</h2>
+                    <p class="text-muted mb-0">Track and manage your spending budgets</p>
+                </div>
+                <a href="{% url 'expenses:budget_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Create Budget
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Budgets Grid -->
+    <div class="row">
+        {% for budget in budgets %}
+        <div class="col-12 col-md-6 col-lg-4 mb-4">
+            <div class="budget-card h-100 p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <h5 class="fw-semibold mb-1">{{ budget.category.name }}</h5>
+                        <p class="text-muted small mb-0">{{ budget.get_month_name }} {{ budget.year }} Budget</p>
+                    </div>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-edit me-2"></i>Edit</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-chart-line me-2"></i>View Details</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#"><i class="fas fa-trash me-2"></i>Delete</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Budget Amount -->
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted">Monthly Limit</span>
+                        <span class="fw-bold">{{ budget.monthly_limit|rupees }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted">Spent</span>
+                        <span class="fw-semibold">{{ budget.current_spent|default:0|rupees }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted">Remaining</span>
+                        <span class="fw-semibold text-success">{{ budget.get_remaining_budget|rupees }}</span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="mb-3">
+                    {% with spent_percentage=budget.get_spent_percentage %}
+                    <div class="budget-progress mb-2">
+                        <div class="budget-progress-bar {% if spent_percentage <= 50 %}bg-success{% elif spent_percentage <= 80 %}bg-warning{% else %}bg-danger{% endif %}" style="width: {{ spent_percentage }}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">{{ spent_percentage|floatformat:1 }}% spent</span>
+                        <span class="budget-status-badge badge {% if spent_percentage <= 50 %}bg-success{% elif spent_percentage <= 80 %}bg-warning{% else %}bg-danger{% endif %}">
+                            {% if spent_percentage <= 50 %}On Track
+                            {% elif spent_percentage <= 80 %}Warning
+                            {% else %}Over Budget
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% endwith %}
+                </div>
+                
+                <!-- Budget Period -->
+                <div class="mb-3">
+                    <div class="small text-muted mb-1">Budget Period</div>
+                    <div class="d-flex justify-content-between">
+                        <span class="small">{{ budget.get_month_name }} {{ budget.year }}</span>
+                        <span class="small">{{ budget.category.name }}</span>
+                    </div>
+                </div>
+                
+                <!-- Alert Threshold -->
+                {% if budget.alert_threshold %}
+                <div class="small text-muted">
+                    <i class="fas fa-bell me-1"></i>Alert at {{ budget.alert_threshold|floatformat:0 }}%
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="text-center py-5">
+                <i class="fas fa-piggy-bank fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No Budgets Found</h4>
+                <p class="text-muted">Create your first budget to start tracking your spending.</p>
+                <a href="{% url 'expenses:budget_create' %}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Create Your First Budget
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Budget management JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add any budget-specific JavaScript here
+        console.log('Budget list loaded');
+    });
+</script>
+{% endblock %}

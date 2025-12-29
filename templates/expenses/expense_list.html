@@ -1,0 +1,365 @@
+{% extends 'base/base.html' %}
+{% load static %}
+
+{% block title %}Expenses - Smart Expense Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .expense-card {
+        transition: transform 0.2s, box-shadow 0.2s;
+        border: none;
+        box-shadow: 0 2px 8px rgba(44, 95, 137, 0.1);
+    }
+    
+    .expense-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(44, 95, 137, 0.15);
+    }
+    
+    .category-badge {
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+    }
+    
+    .amount-display {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    .filter-section {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 25px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stats-cards {
+        margin-bottom: 25px;
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, rgba(44, 95, 137, 0.1), rgba(40, 167, 69, 0.05));
+        border: none;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        backdrop-filter: blur(10px);
+    }
+    
+    .payment-method-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: rgba(253, 126, 20, 0.1);
+        color: var(--accent-color);
+        border-radius: 20px;
+        padding: 4px 10px;
+        font-size: 0.8rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1 text-primary">
+                <i class="fas fa-list-ul me-2"></i>My Expenses
+            </h2>
+            <p class="text-muted mb-0">Track and manage your expenses</p>
+        </div>
+        <a href="{% url 'expenses:manual_add_expense' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-plus me-2"></i>Add Your First Expense
+        </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row stats-cards">
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <h5 class="card-title text-primary mb-2">
+                    <i class="fas fa-receipt me-2"></i>Total Expenses
+                </h5>
+                <h3 class="text-primary">{{ total_expenses }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <h5 class="card-title text-success mb-2">
+                    <i class="fas fa-rupee-sign me-2"></i>Total Amount
+                </h5>
+                <h3 class="text-success">₹{{ total_amount|floatformat:2 }}</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stat-card">
+                <h5 class="card-title text-info mb-2">
+                    <i class="fas fa-calendar me-2"></i>This Month
+                </h5>
+                <h3 class="text-info">₹{{ monthly_total|default:0|floatformat:2 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-section">
+        <form method="get" id="filterForm">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label text-muted">Start Date</label>
+                    {{ filter_form.start_date }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted">End Date</label>
+                    {{ filter_form.end_date }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted">Category</label>
+                    {{ filter_form.category }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted">Payment Method</label>
+                    {{ filter_form.payment_method }}
+                </div>
+            </div>
+            <div class="row g-3 mt-2">
+                <div class="col-md-3">
+                    <label class="form-label text-muted">Min Amount</label>
+                    {{ filter_form.min_amount }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-muted">Max Amount</label>
+                    {{ filter_form.max_amount }}
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-muted">Search</label>
+                    {{ filter_form.search }}
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-1"></i>Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Expenses List -->
+    {% if expenses %}
+        <div class="row">
+            {% for expense in expenses %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card expense-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h5 class="card-title mb-1">{{ expense.title }}</h5>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{% url 'expenses:expense_detail' expense.id %}">
+                                        <i class="fas fa-eye me-2"></i>View Details
+                                    </a></li>
+                                    <li><a class="dropdown-item" href="{% url 'expenses:expense_edit' expense.id %}">
+                                        <i class="fas fa-edit me-2"></i>Edit
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <form method="post" action="{% url 'expenses:expense_delete' expense.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Are you sure you want to delete this expense?')">
+                                                <i class="fas fa-trash me-2"></i>Delete
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="amount-display mb-3">₹{{ expense.amount|floatformat:2 }}</div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            {% if expense.category %}
+                                <span class="category-badge" data-category-color="{{ expense.category.color }}">
+                                    <i class="{{ expense.category.icon }} me-1"></i>{{ expense.category.name }}
+                                </span>
+                            {% else %}
+                                <span class="category-badge bg-secondary text-white">
+                                    <i class="fas fa-question me-1"></i>Uncategorized
+                                </span>
+                            {% endif %}
+                            <small class="text-muted">{{ expense.date|date:"M d, Y" }}</small>
+                        </div>
+                        
+                        {% if expense.description %}
+                            <p class="card-text text-muted small mb-2">{{ expense.description|truncatechars:60 }}</p>
+                        {% endif %}
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            {% if expense.payment_method %}
+                                <span class="payment-method-badge">
+                                    {% if expense.payment_method == 'cash' %}
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    {% elif expense.payment_method == 'card' %}
+                                        <i class="fas fa-credit-card"></i>
+                                    {% elif expense.payment_method == 'bank_transfer' %}
+                                        <i class="fas fa-university"></i>
+                                    {% else %}
+                                        <i class="fas fa-wallet"></i>
+                                    {% endif %}
+                                    {{ expense.get_payment_method_display }}
+                                </span>
+                            {% endif %}
+                            
+                            {% if expense.tags %}
+                                <div class="d-flex gap-1">
+                                    {% for tag in expense.tags|slice:":2" %}
+                                        <span class="badge bg-light text-dark">#{{ tag }}</span>
+                                    {% endfor %}
+                                    {% if expense.tags|length > 2 %}
+                                        <span class="badge bg-light text-dark">+{{ expense.tags|length|add:"-2" }}</span>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if expense.receipt_image %}
+                        <div class="card-footer bg-transparent">
+                            <small class="text-success">
+                                <i class="fas fa-paperclip me-1"></i>Receipt attached
+                            </small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if expenses.has_other_pages %}
+            <nav aria-label="Expenses pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if expenses.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1{{ request.GET.urlencode }}">
+                                <i class="fas fa-angle-double-left"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ expenses.previous_page_number }}{{ request.GET.urlencode }}">
+                                <i class="fas fa-angle-left"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in expenses.paginator.page_range %}
+                        {% if expenses.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > expenses.number|add:'-3' and num < expenses.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{{ request.GET.urlencode }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if expenses.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ expenses.next_page_number }}{{ request.GET.urlencode }}">
+                                <i class="fas fa-angle-right"></i>
+                            </a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ expenses.paginator.num_pages }}{{ request.GET.urlencode }}">
+                                <i class="fas fa-angle-double-right"></i>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-receipt fa-5x text-muted opacity-50"></i>
+            </div>
+            <h4 class="text-muted">No expenses found</h4>
+            <p class="text-muted mb-4">Start tracking your expenses by adding your first one!</p>
+            <a href="{% url 'expenses:manual_add_expense' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Add Your First Expense
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions FAB -->
+<div class="fab-container">
+    <div class="fab-main">
+        <i class="fas fa-plus"></i>
+    </div>
+    <div class="fab-sub fab-sub-1" data-tooltip="Add Expense">
+        <a href="{% url 'expenses:manual_add_expense' %}">
+            <i class="fas fa-receipt"></i>
+        </a>
+    </div>
+    <div class="fab-sub fab-sub-2" data-tooltip="Add Category">
+        <a href="{% url 'expenses:category_create' %}">
+            <i class="fas fa-tags"></i>
+        </a>
+    </div>
+    <div class="fab-sub fab-sub-3" data-tooltip="Add Budget">
+        <a href="{% url 'expenses:budget_create' %}">
+            <i class="fas fa-piggy-bank"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-submit filter form on change
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterForm = document.getElementById('filterForm');
+        const filterInputs = filterForm.querySelectorAll('select, input[type="date"]');
+        
+        filterInputs.forEach(input => {
+            input.addEventListener('change', function() {
+                if (this.type !== 'text') {
+                    filterForm.submit();
+                }
+            });
+        });
+        
+        // Search input with debounce
+        const searchInput = filterForm.querySelector('input[name="search"]');
+        if (searchInput) {
+            let searchTimeout;
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    filterForm.submit();
+                }, 500);
+            });
+        }
+        
+        // Apply category colors dynamically
+        document.querySelectorAll('.category-badge[data-category-color]').forEach(badge => {
+            const color = badge.getAttribute('data-category-color');
+            if (color) {
+                badge.style.backgroundColor = color + '20';
+                badge.style.color = color;
+            }
+        });
+    });
+</script>
+{% endblock %}

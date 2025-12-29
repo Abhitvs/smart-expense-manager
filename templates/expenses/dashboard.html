@@ -1,0 +1,448 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% load currency_filters %}
+
+{% block title %}Dashboard - Smart Expense Manager{% endblock %}
+
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Welcome back, {{ user.get_display_name }}! Here's your expense overview.{% endblock %}
+
+{% block page_actions %}
+<div class="d-flex gap-2">
+    <div class="btn-group" role="group">
+        <a href="{% url 'expenses:manual_add_expense' %}" class="btn btn-primary">
+            <i class="fas fa-edit me-1"></i> Manual Entry
+        </a>
+        <a href="{% url 'expenses:ai_upload_expense' %}" class="btn btn-success">
+            <i class="fas fa-camera me-1"></i> Upload Receipt
+        </a>
+    </div>
+    <a href="{% url 'splitting:split_create' %}" class="btn btn-outline-primary">
+        <i class="fas fa-users me-1"></i> Split Bill
+    </a>
+</div>
+{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Overview Cards -->
+<div class="row g-4 mb-4">
+    
+    <!-- Today's Expenses -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Monthly Expenses</h6>
+                        <h3 class="mb-0">₹{{ monthly_total|floatformat:2|default:"0.00" }}</h3>
+                        <small class="opacity-75">{{ monthly_expenses_count|default:"0" }} transactions</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-calendar-month fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- This Month (Placeholder for another metric) -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">AI Confidence</h6>
+                        <h3 class="mb-0">85%</h3>
+                        <small class="opacity-75">Average OCR Score</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-robot fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Splits -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Pending Splits</h6>
+                        <h3 class="mb-0">₹0</h3>
+                        <small class="opacity-75">0 requests</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-users fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Budget Status -->
+    <div class="col-lg-3 col-md-6">
+        <div class="card bg-gradient-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-0">Budget Used</h6>
+                        <h3 class="mb-0">0%</h3>
+                        <small class="opacity-75">₹0 remaining</small>
+                    </div>
+                    <div class="card-icon">
+                        <i class="fas fa-piggy-bank fa-2x opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+</div>
+
+<!-- Main Dashboard Content -->
+<div class="row g-4">
+    
+    <!-- Left Column: Spending Trend Chart -->
+    <div class="col-lg-8">
+        
+        <!-- Spending Trend Chart (Line Graph) -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Last 30 Days Spending Trend</h5>
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" id="trendIntervalBtn" type="button" data-bs-toggle="dropdown">
+                        Daily
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item trend-interval" data-interval="daily" href="#">Daily</a></li>
+                        <li><a class="dropdown-item trend-interval" data-interval="weekly" href="#">Weekly</a></li>
+                        <li><a class="dropdown-item trend-interval" data-interval="monthly" href="#">Monthly</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="card-body">
+                <div style="height: 300px;">
+                    <canvas id="spendingTrendChart"></canvas>
+                </div>
+                <!-- Chart data (safe JSON) -->
+                <script id="spending-trend-data" type="application/json">{{ spending_trend_data_json|safe }}</script>
+            </div>
+        </div>
+        
+        <!-- Recent Expenses -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Recent Expenses</h5>
+                <a href="{% url 'expenses:expense_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_expenses %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Description</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for expense in recent_expenses %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-receipt text-primary me-2"></i>
+                                        <span>{{ expense.description|default:"No description" }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if expense.category %}
+                                    <span class="badge bg-primary">{{ expense.category.name }}</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Uncategorized</span>
+                                    {% endif %}
+                                </td>
+                                <td>₹{{ expense.amount|floatformat:2 }}</td>
+                                <td>{{ expense.date|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if expense.is_verified %}
+                                    <span class="badge bg-success">Confirmed</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No expenses yet</h5>
+                    <p class="text-muted">Add your first expense to get started</p>
+                    <div class="mt-3">
+                        <a href="{% url 'expenses:manual_add_expense' %}" class="btn btn-primary">
+                            <i class="fas fa-plus me-1"></i> Add Expense
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Right Column: Pie Chart -->
+    <div class="col-lg-4">
+        
+        <!-- Category Breakdown Chart (Pie Chart) -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Monthly Category Breakdown</h5>
+                <small class="text-muted">Total: ₹{{ monthly_total|floatformat:2 }}</small>
+            </div>
+            <div class="card-body d-flex justify-content-center align-items-center flex-column">
+                <div style="width: 100%; height: 300px;">
+                    <canvas id="categoryPieChart"></canvas>
+                </div>
+                
+                <!-- Chart data (safe JSON) -->
+                <script id="category-chart-data" type="application/json">{{ category_chart_data_json|safe }}</script>
+
+                <!-- Category Totals List -->
+                <div class="mt-4 w-100">
+                    <h6 class="border-bottom pb-1">Category Totals</h6>
+                    <div class="list-group list-group-flush">
+                        {% for category, amount in category_spending.items %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <span style="font-size: 0.9rem;">{{ category }}</span>
+                                <span class="badge bg-primary rounded-pill">₹{{ amount|floatformat:2 }}</span>
+                            </div>
+                        {% empty %}
+                            <div class="text-muted text-center py-2">No category data for this month.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Budget Overview -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Budget Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center py-4">
+                    <i class="fas fa-piggy-bank fa-2x text-muted mb-3"></i>
+                    <p class="text-muted">No budgets set up yet</p>
+                    <a href="{% url 'expenses:add_budget' %}" class="btn btn-sm btn-outline-primary">Create Budget</a>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Custom gradient styles (preserved from your original file) */
+:root {
+    --primary-color: #2C5F89; /* Dark Blue */
+    --primary-light: #4A86A8;
+    --secondary-color: #4ECDC4; /* Teal */
+    --secondary-light: #7DE7DE;
+    --accent-color: #FF6B6B; /* Red/Salmon */
+    --accent-light: #FF8F8F;
+    --dark-color: #343a40;
+}
+.bg-gradient-primary { background: linear-gradient(135deg, var(--primary-color), var(--primary-light)) !important; }
+.bg-gradient-success { background: linear-gradient(135deg, var(--secondary-color), var(--secondary-light)) !important; }
+.bg-gradient-warning { background: linear-gradient(135deg, var(--accent-color), var(--accent-light)) !important; }
+.bg-gradient-info { background: linear-gradient(135deg, #17a2b8, #20c997) !important; }
+.card-icon { opacity: 0.7; }
+.table th { border-top: none; font-weight: 600; color: var(--dark-color); }
+.table-hover tbody tr:hover { background-color: rgba(44, 95, 137, 0.05); }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // --- 1. Get Data from Hidden Elements ---
+    const spendingTrendElement = document.getElementById('spending-trend-data');
+    const categoryChartElement = document.getElementById('category-chart-data');
+
+    // Safe JSON parse helper
+    function safeParseFromScript(el, fallback) {
+        if (!el) return fallback;
+        try { return JSON.parse(el.textContent || ''); } catch (e) { console.error('Chart data JSON parse failed', e); return fallback; }
+    }
+
+    const trendDataFinal = safeParseFromScript(spendingTrendElement, { labels: [], data: [] });
+    const categoryDataFinal = safeParseFromScript(categoryChartElement, { labels: [], data: [], colors: [] });
+    
+    const currencySymbol = '₹'; // Hardcoded based on your data
+
+    // --- 2. Line Chart (Spending Trend) ---
+    const trendCanvas = document.getElementById('spendingTrendChart');
+    if (trendCanvas && trendDataFinal.labels && trendDataFinal.labels.length > 0) {
+        const trendCtx = trendCanvas.getContext('2d');
+        let trendChart = new Chart(trendCtx, {
+            type: 'line',
+            data: {
+                labels: trendDataFinal.labels,
+                datasets: [{
+                    label: 'Daily Spending (' + currencySymbol + ')',
+                    data: trendDataFinal.data,
+                    borderColor: '#2C5F89', 
+                    backgroundColor: 'rgba(44, 95, 137, 0.2)',
+                    tension: 0.4,
+                    pointRadius: 4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': ' + currencySymbol + context.parsed.y.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return currencySymbol + value.toLocaleString();
+                            }
+                        },
+                        grid: { color: 'rgba(0, 0, 0, 0.1)' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Aggregation helpers
+        function aggregateToWeekly(isoDates, data) {
+            const byWeek = new Map();
+            for (let i = 0; i < isoDates.length; i++) {
+                const d = new Date(isoDates[i]);
+                // ISO week key: YYYY-Www (approx: year + week starting Monday)
+                const day = d.getUTCDay() || 7; // 1..7
+                const monday = new Date(d);
+                monday.setUTCDate(d.getUTCDate() - day + 1);
+                const year = monday.getUTCFullYear();
+                const jan4 = new Date(Date.UTC(year, 0, 4));
+                const week = Math.floor(((monday - jan4) / 86400000 + jan4.getUTCDay() + 1) / 7) + 1;
+                const key = `${year}-W${String(week).padStart(2,'0')}`;
+                byWeek.set(key, (byWeek.get(key) || 0) + (data[i] || 0));
+            }
+            return { labels: Array.from(byWeek.keys()), values: Array.from(byWeek.values()) };
+        }
+
+        function aggregateToMonthly(isoDates, data) {
+            const byMonth = new Map();
+            for (let i = 0; i < isoDates.length; i++) {
+                const d = new Date(isoDates[i]);
+                const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}`;
+                byMonth.set(key, (byMonth.get(key) || 0) + (data[i] || 0));
+            }
+            return { labels: Array.from(byMonth.keys()), values: Array.from(byMonth.values()) };
+        }
+
+        function updateTrend(interval) {
+            let labels = trendDataFinal.labels;
+            let values = trendDataFinal.data;
+            if (interval === 'weekly') {
+                const agg = aggregateToWeekly(trendDataFinal.iso_dates || [], trendDataFinal.data || []);
+                labels = agg.labels; values = agg.values;
+            } else if (interval === 'monthly') {
+                const agg = aggregateToMonthly(trendDataFinal.iso_dates || [], trendDataFinal.data || []);
+                labels = agg.labels; values = agg.values;
+            }
+            trendChart.data.labels = labels;
+            trendChart.data.datasets[0].data = values;
+            trendChart.update();
+        }
+
+        document.querySelectorAll('.trend-interval').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const interval = e.currentTarget.dataset.interval;
+                document.getElementById('trendIntervalBtn').textContent = interval.charAt(0).toUpperCase() + interval.slice(1);
+                updateTrend(interval);
+            });
+        });
+    } else if (trendCanvas) {
+        // Render empty chart if no data
+        trendCanvas.parentElement.innerHTML = '<div class="text-center py-5"><i class="fas fa-chart-line fa-2x text-muted mb-3"></i><p class="text-muted">No spending recorded in the last 30 days.</p></div>';
+    }
+
+
+    // --- 3. Pie Chart (Category Breakdown) ---
+    const pieCanvas = document.getElementById('categoryPieChart');
+    if (pieCanvas && categoryDataFinal.labels && categoryDataFinal.labels.length > 0) {
+        const pieCtx = pieCanvas.getContext('2d');
+        new Chart(pieCtx, {
+            type: 'doughnut',
+            data: {
+                labels: categoryDataFinal.labels,
+                datasets: [{
+                    data: categoryDataFinal.data,
+                    backgroundColor: categoryDataFinal.colors || [
+                        '#2C5F89', '#4ECDC4', '#FF6B6B', '#FFA726', '#7E57C2',
+                        '#26A69A', '#EC407A', '#66BB6A', '#42A5F5', '#AB47BC'
+                    ],
+                    hoverOffset: 8,
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: { boxWidth: 15, padding: 20 }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((context.parsed / total) * 100).toFixed(1) + '%';
+                                return `${context.label}: ${currencySymbol}${context.parsed.toFixed(2)} (${percentage})`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    } else if (pieCanvas) {
+        // Render empty chart message if no data
+        pieCanvas.parentElement.innerHTML = '<div class="text-center py-5"><i class="fas fa-chart-pie fa-2x text-muted mb-3"></i><p class="text-muted">No categorized expenses for this month.</p></div>';
+    }
+});
+</script>
+{% endblock %}

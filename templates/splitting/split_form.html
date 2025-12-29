@@ -1,0 +1,245 @@
+{% extends 'base/authenticated.html' %}
+
+{% block title %}Split Bill - Smart Expense Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <a href="{% url 'splitting:split_list' %}" class="btn btn-outline-light me-3">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="fw-bold mb-1">Split a Bill</h2>
+                    <p class="text-muted mb-0">Create a new bill split with your contacts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Expense Details</label>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Description</label>
+                                    <input type="text" class="form-control" name="description" placeholder="Enter expense description" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Total Amount (₹)</label>
+                                    <input type="number" class="form-control" name="total_amount" id="total_amount" step="0.01" placeholder="0.00" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Split Type</label>
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <input type="radio" class="btn-check" name="split_type" id="equal_split" value="equal" checked>
+                                    <label class="btn btn-outline-primary w-100" for="equal_split">
+                                        <i class="fas fa-divide me-2"></i>Equal Split
+                                    </label>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <input type="radio" class="btn-check" name="split_type" id="percentage_split" value="percentage">
+                                    <label class="btn btn-outline-primary w-100" for="percentage_split">
+                                        <i class="fas fa-percent me-2"></i>By Percentage
+                                    </label>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <input type="radio" class="btn-check" name="split_type" id="custom_split" value="custom">
+                                    <label class="btn btn-outline-primary w-100" for="custom_split">
+                                        <i class="fas fa-coins me-2"></i>Custom Amount
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <label class="form-label fw-bold mb-0">Participants</label>
+                                <button type="button" class="btn btn-sm btn-outline-primary" id="add-participant">
+                                    <i class="fas fa-plus me-1"></i>Add Participant
+                                </button>
+                            </div>
+                            
+                            <div id="participants-container">
+                                <div class="participant-row row mb-3 align-items-end">
+                                    <div class="col-md-5 mb-2">
+                                        <label class="form-label">Participant Name</label>
+                                        <input type="text" class="form-control" name="participant_name[]" placeholder="Enter name" required>
+                                    </div>
+                                    <div class="col-md-5 mb-2">
+                                        <label class="form-label">Amount</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text">₹</span>
+                                            <input type="number" class="form-control participant-amount" name="participant_amount[]" step="0.01" placeholder="0.00" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 mb-2">
+                                        <button type="button" class="btn btn-outline-danger remove-participant" disabled>
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="alert alert-info d-flex align-items-center mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <div>
+                                    <strong>Total Split Amount:</strong> ₹<span id="total-amount">0.00</span>
+                                    <span id="amount-status" class="ms-2"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'splitting:split_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-share-alt me-2"></i>Create Split
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let participantCount = 1;
+    
+    // Add participant button
+    document.getElementById('add-participant').addEventListener('click', function() {
+        participantCount++;
+        
+        const container = document.getElementById('participants-container');
+        const newRow = document.createElement('div');
+        newRow.className = 'participant-row row mb-3 align-items-end';
+        newRow.innerHTML = `
+            <div class="col-md-5 mb-2">
+                <input type="text" class="form-control" name="participant_name[]" placeholder="Enter name" required>
+            </div>
+            <div class="col-md-5 mb-2">
+                <div class="input-group">
+                    <span class="input-group-text">₹</span>
+                    <input type="number" class="form-control participant-amount" name="participant_amount[]" step="0.01" placeholder="0.00" required>
+                </div>
+            </div>
+            <div class="col-md-2 mb-2">
+                <button type="button" class="btn btn-outline-danger remove-participant">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+        
+        container.appendChild(newRow);
+        
+        // Enable remove buttons
+        document.querySelectorAll('.remove-participant').forEach(button => {
+            button.disabled = false;
+        });
+        
+        // Add event listener to new remove button
+        newRow.querySelector('.remove-participant').addEventListener('click', function() {
+            if (document.querySelectorAll('.participant-row').length > 1) {
+                newRow.remove();
+                updateTotal();
+            }
+        });
+        
+        // Add event listeners to amount inputs
+        newRow.querySelector('.participant-amount').addEventListener('input', updateTotal);
+    });
+    
+    // Remove participant buttons
+    document.querySelectorAll('.remove-participant').forEach(button => {
+        button.addEventListener('click', function() {
+            if (document.querySelectorAll('.participant-row').length > 1) {
+                this.closest('.participant-row').remove();
+                updateTotal();
+            }
+        });
+    });
+    
+    // Add event listeners to amount inputs
+    document.querySelectorAll('.participant-amount').forEach(input => {
+        input.addEventListener('input', updateTotal);
+    });
+    
+    // Add event listener to total amount input to auto-split
+    document.getElementById('total_amount').addEventListener('input', function() {
+        const totalAmount = parseFloat(this.value) || 0;
+        const splitType = document.querySelector('input[name="split_type"]:checked').value;
+        
+        if (splitType === 'equal') {
+            autoSplitEqual(totalAmount);
+        }
+    });
+    
+    // Add event listeners to split type radio buttons
+    document.querySelectorAll('input[name="split_type"]').forEach(radio => {
+        radio.addEventListener('change', function() {
+            const totalAmount = parseFloat(document.getElementById('total_amount').value) || 0;
+            if (this.value === 'equal' && totalAmount > 0) {
+                autoSplitEqual(totalAmount);
+            }
+        });
+    });
+    
+    // Auto-split equal function
+    function autoSplitEqual(totalAmount) {
+        const participantRows = document.querySelectorAll('.participant-row');
+        const participantCount = participantRows.length;
+        
+        if (participantCount > 0 && totalAmount > 0) {
+            const equalAmount = totalAmount / participantCount;
+            document.querySelectorAll('.participant-amount').forEach(input => {
+                input.value = equalAmount.toFixed(2);
+            });
+            updateTotal();
+        }
+    }
+    
+    // Update total function
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.participant-amount').forEach(input => {
+            const value = parseFloat(input.value) || 0;
+            total += value;
+        });
+        
+        const totalElement = document.getElementById('total-amount');
+        const statusElement = document.getElementById('amount-status');
+        totalElement.textContent = total.toFixed(2);
+        
+        // Check if total matches expected amount
+        const expectedAmount = parseFloat(document.getElementById('total_amount').value) || 0;
+        if (expectedAmount === 0) {
+            statusElement.innerHTML = '';
+        } else if (total === expectedAmount) {
+            statusElement.innerHTML = '<i class="fas fa-check-circle text-success"></i>';
+            statusElement.className = 'ms-2 text-success';
+        } else if (total > expectedAmount) {
+            statusElement.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> Over by ₹' + (total - expectedAmount).toFixed(2);
+            statusElement.className = 'ms-2 text-warning';
+        } else {
+            statusElement.innerHTML = '<i class="fas fa-minus-circle text-danger"></i> Under by ₹' + (expectedAmount - total).toFixed(2);
+            statusElement.className = 'ms-2 text-danger';
+        }
+    }
+});
+</script>
+{% endblock %}

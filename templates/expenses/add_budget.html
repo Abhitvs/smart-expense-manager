@@ -1,0 +1,156 @@
+{% extends 'base/authenticated.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+{% load currency_filters %}
+
+{% block title %}Create Budget - Smart Expense Manager{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-container {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 2rem;
+    }
+    
+    .period-selector {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .period-option {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .period-option:hover,
+    .period-option.active {
+        background: rgba(44, 95, 137, 0.3);
+        border-color: #2C5F89;
+    }
+    
+    .category-selection {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <a href="{% url 'expenses:budget_list' %}" class="btn btn-outline-light me-3">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="fw-bold mb-1">Create New Budget</h2>
+                    <p class="text-muted mb-0">Set up a new spending budget</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="form-container">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Category Selection -->
+                    <div class="mb-4">
+                        <label for="id_category" class="form-label">Category</label>
+                        {{ form.category }}
+                        <div class="form-text">Select the expense category for this budget</div>
+                        {% if form.category.errors %}
+                            <div class="text-danger small mt-1">{{ form.category.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Budget Amount -->
+                    <div class="mb-4">
+                        <label for="id_monthly_limit" class="form-label">Monthly Budget Limit</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            {{ form.monthly_limit }}
+                        </div>
+                        <div class="form-text">Maximum amount to spend in this category per month</div>
+                        {% if form.monthly_limit.errors %}
+                            <div class="text-danger small mt-1">{{ form.monthly_limit.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Month and Year Selection -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="id_month" class="form-label">Month</label>
+                            {{ form.month }}
+                            {% if form.month.errors %}
+                                <div class="text-danger small mt-1">{{ form.month.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="id_year" class="form-label">Year</label>
+                            {{ form.year }}
+                            {% if form.year.errors %}
+                                <div class="text-danger small mt-1">{{ form.year.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Alert Threshold -->
+                    <div class="mb-4">
+                        <label for="id_alert_threshold" class="form-label">Alert Threshold</label>
+                        <div class="input-group">
+                            {{ form.alert_threshold }}
+                            <span class="input-group-text">of budget limit</span>
+                        </div>
+                        <div class="form-text">Get notified when spending reaches this threshold (0.8 = 80%)</div>
+                        {% if form.alert_threshold.errors %}
+                            <div class="text-danger small mt-1">{{ form.alert_threshold.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'expenses:budget_list' %}" class="btn btn-outline-light">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Create Budget
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize form elements
+        console.log('Budget form loaded');
+        
+        // Set focus on category field
+        const categoryField = document.getElementById('id_category');
+        if (categoryField) {
+            categoryField.focus();
+        }
+    });
+</script>
+{% endblock %}

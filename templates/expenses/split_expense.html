@@ -1,0 +1,149 @@
+{% extends 'base/authenticated.html' %}
+
+{% block title %}Split Expense - Smart Expense Manager{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <a href="{% url 'expenses:expense_detail' expense.id %}" class="btn btn-outline-light me-3">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="fw-bold mb-1">Split Expense</h2>
+                    <p class="text-muted mb-0">Split "{{ expense.description }}" with friends</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Expense Details</h5>
+                            <p><strong>Description:</strong> {{ expense.description }}</p>
+                            <p><strong>Amount:</strong> ₹{{ expense.amount }}</p>
+                            <p><strong>Date:</strong> {{ expense.date|date:"F d, Y" }}</p>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <h5>Split Participants</h5>
+                        <div id="participants-container">
+                            <div class="participant-row row mb-3">
+                                <div class="col-md-6">
+                                    <label for="participant-1" class="form-label">Participant Name</label>
+                                    <input type="text" class="form-control" id="participant-1" name="participants" placeholder="Enter name" required>
+                                </div>
+                                <div class="col-md-5">
+                                    <label for="amount-1" class="form-label">Amount (₹)</label>
+                                    <input type="number" class="form-control" id="amount-1" name="amounts" step="0.01" placeholder="0.00" required>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="button" class="btn btn-outline-danger remove-participant" disabled>
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-outline-primary" id="add-participant">
+                                <i class="fas fa-plus me-2"></i>Add Participant
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="total-split" class="form-label">Total Split Amount: ₹<span id="total-split">0.00</span></label>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'expenses:expense_detail' expense.id %}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Split Expense</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let participantCount = 1;
+    
+    // Add participant button
+    document.getElementById('add-participant').addEventListener('click', function() {
+        participantCount++;
+        
+        const container = document.getElementById('participants-container');
+        const newRow = document.createElement('div');
+        newRow.className = 'participant-row row mb-3';
+        newRow.innerHTML = `
+            <div class="col-md-6">
+                <input type="text" class="form-control" id="participant-${participantCount}" name="participants" placeholder="Enter name" required>
+            </div>
+            <div class="col-md-5">
+                <input type="number" class="form-control" id="amount-${participantCount}" name="amounts" step="0.01" placeholder="0.00" required>
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+                <button type="button" class="btn btn-outline-danger remove-participant">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+        
+        container.appendChild(newRow);
+        
+        // Enable remove buttons
+        document.querySelectorAll('.remove-participant').forEach(button => {
+            button.disabled = false;
+        });
+        
+        // Add event listener to new remove button
+        newRow.querySelector('.remove-participant').addEventListener('click', function() {
+            newRow.remove();
+            updateTotal();
+        });
+        
+        // Add event listeners to amount inputs
+        newRow.querySelector('input[name="amounts"]').addEventListener('input', updateTotal);
+    });
+    
+    // Remove participant buttons
+    document.querySelectorAll('.remove-participant').forEach(button => {
+        button.addEventListener('click', function() {
+            if (document.querySelectorAll('.participant-row').length > 1) {
+                this.closest('.participant-row').remove();
+                updateTotal();
+            }
+        });
+    });
+    
+    // Add event listeners to amount inputs
+    document.querySelectorAll('input[name="amounts"]').forEach(input => {
+        input.addEventListener('input', updateTotal);
+    });
+    
+    // Update total function
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('input[name="amounts"]').forEach(input => {
+            const value = parseFloat(input.value) || 0;
+            total += value;
+        });
+        document.getElementById('total-split').textContent = total.toFixed(2);
+    }
+    
+    // Initialize total
+    updateTotal();
+});
+</script>
+{% endblock %}

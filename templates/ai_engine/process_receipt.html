@@ -1,0 +1,174 @@
+{% extends 'base/authenticated.html' %}
+
+{% block title %}Scan Receipt - Smart Expense Manager{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="fw-bold mb-1">
+                <i class="fas fa-camera text-primary me-2"></i>
+                Scan Receipt
+            </h2>
+            <p class="text-muted mb-0">Use AI to extract expense information from receipts</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <form id="receiptForm" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="text-center mb-4">
+                            <i class="fas fa-receipt fa-3x text-primary mb-3"></i>
+                            <h4>Upload Receipt</h4>
+                            <p class="text-muted">Upload receipt images and let our AI extract expense details automatically.</p>
+                        </div>
+
+                        <div class="border-2 border-dashed border-secondary rounded p-4 mb-4 text-center">
+                            <input type="file" id="receiptFile" name="receipt" accept="image/*" class="d-none">
+                            <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                            <p class="text-muted mb-2" id="fileLabel">Drop receipt images here or click to upload</p>
+                            <small class="text-muted">Supports JPG, PNG, GIF files</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100" id="uploadBtn">
+                            <i class="fas fa-upload me-2"></i>Process Receipt
+                        </button>
+                    </form>
+
+                    <div id="loading" class="text-center mt-4" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="sr-only">Processing...</span>
+                        </div>
+                        <p class="mt-2">AI is analyzing your receipt...</p>
+                    </div>
+
+                    <div id="result" class="mt-4" style="display: none;">
+                        <h5 class="text-success">Receipt Processed Successfully!</h5>
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                        <strong>Amount:</strong> <span id="amount"></span>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <strong>Category:</strong> <span id="category"></span>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-sm-6">
+                                        <strong>Merchant:</strong> <span id="merchant"></span>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <strong>Date:</strong> <span id="date"></span>
+                                    </div>
+                                </div>
+                                <div class="mt-2">
+                                    <strong>Description:</strong> <span id="description"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-success mt-3" id="addExpenseBtn">
+                            <i class="fas fa-plus me-2"></i>Add to Expenses
+                        </button>
+                    </div>
+
+                    <div id="error" class="alert alert-danger mt-4" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('receiptForm');
+    const fileInput = document.getElementById('receiptFile');
+    const fileLabel = document.getElementById('fileLabel');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const loading = document.getElementById('loading');
+    const result = document.getElementById('result');
+    const error = document.getElementById('error');
+
+    // Handle file selection
+    document.querySelector('.border-dashed').addEventListener('click', function() {
+        fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            fileLabel.textContent = this.files[0].name;
+        } else {
+            fileLabel.textContent = 'Drop receipt images here or click to upload';
+        }
+    });
+
+    // Handle form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        if (!fileInput.files.length) {
+            showError('Please select a receipt file.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('receipt', fileInput.files[0]);
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+        // Show loading
+        loading.style.display = 'block';
+        result.style.display = 'none';
+        error.style.display = 'none';
+        uploadBtn.disabled = true;
+
+        // Make API call
+        fetch('/api/ai/ocr/', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            loading.style.display = 'none';
+            uploadBtn.disabled = false;
+
+            if (data.error) {
+                showError(data.error);
+            } else {
+                showResult(data);
+            }
+        })
+        .catch(err => {
+            loading.style.display = 'none';
+            uploadBtn.disabled = false;
+            showError('An error occurred while processing the receipt.');
+        });
+    });
+
+    function showResult(data) {
+        document.getElementById('amount').textContent = data.formatted_amount || `₹${data.amount}`;
+        document.getElementById('category').textContent = data.category || 'N/A';
+        document.getElementById('merchant').textContent = data.merchant || 'N/A';
+        document.getElementById('date').textContent = data.date || 'N/A';
+        document.getElementById('description').textContent = data.description || 'N/A';
+
+        result.style.display = 'block';
+    }
+
+    function showError(message) {
+        error.textContent = message;
+        error.style.display = 'block';
+    }
+
+    // Add expense button (placeholder for now)
+    document.getElementById('addExpenseBtn').addEventListener('click', function() {
+        alert('Add to expenses functionality coming soon!');
+    });
+});
+</script>
+{% endblock %}
